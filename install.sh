@@ -28,13 +28,17 @@ BINARY="ask-${OS}-${ARCH}"
 URL="https://github.com/${REPO}/releases/download/${LATEST_TAG}/${BINARY}"
 
 # Determine installation directory:
-# Prefer /usr/local/bin if root or writable, or if sudo is available.
+# Prefer writable /usr/local/bin (or /opt/homebrew/bin on macOS), then /usr/local/bin via sudo if available.
 # Otherwise fallback to ~/.local/bin without breaking system PATH.
 if [ -w "/usr/local/bin" ]; then
     INSTALL_DIR="/usr/local/bin"
     MAN_DIR="/usr/local/share/man/man1"
     USE_SUDO=0
-elif command -v sudo >/dev/null 2>&1; then
+elif [ "$OS" = "darwin" ] && [ -d "/opt/homebrew/bin" ] && [ -w "/opt/homebrew/bin" ]; then
+    INSTALL_DIR="/opt/homebrew/bin"
+    MAN_DIR="/opt/homebrew/share/man/man1"
+    USE_SUDO=0
+elif command -v sudo >/dev/null 2>&1 && (sudo -n true 2>/dev/null || [ -t 0 ] || (exec </dev/tty) 2>/dev/null); then
     INSTALL_DIR="/usr/local/bin"
     MAN_DIR="/usr/local/share/man/man1"
     USE_SUDO=1
@@ -59,6 +63,7 @@ chmod +x "$TMP_FILE"
 
 if [ "$USE_SUDO" -eq 1 ]; then
     echo "Installing to ${DEST} (requires sudo permissions):"
+    sudo mkdir -p "$INSTALL_DIR"
     sudo install -m 755 "$TMP_FILE" "$DEST"
 else
     mkdir -p "$INSTALL_DIR"
