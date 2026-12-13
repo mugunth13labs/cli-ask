@@ -1,3 +1,12 @@
+cli-ask (0.7.6-1) unstable; urgency=medium
+
+  * Fix macOS installer creating /usr/local/bin under sudo and preferring writable /opt/homebrew/bin.
+  * Support macOS Option+RightArrow (⌥+→ / ESC f / CSI 1;9C) across inline composer, interactive chat, and Ghost-Complete shell hooks.
+  * Preserve mid-line Option+→ forward-word navigation in Zsh and Fish Ghost-Complete hooks.
+  * Display platform-native ⌥+→ / Option+RightArrow labels on macOS.
+
+ -- Mugunthan Mohan <mugunthan13labs@gmail.com>  Sun, 13 Dec 2026 17:22:00 +0800
+
 cli-ask (0.7.5-1) unstable; urgency=medium
 
   * Architectural decoupling and codebase optimization across pure standard library Go core.
