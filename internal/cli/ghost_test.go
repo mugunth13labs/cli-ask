@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"os"
+	"strings"
 	"testing"
 	"time"
 )
@@ -246,6 +247,48 @@ func TestDetectActiveShell(t *testing.T) {
 		t.Errorf("expected non-empty shell name")
 	}
 	t.Logf("Detected active shell: %q", shell)
+}
+
+func TestGhostHookScriptsMacOSBindings(t *testing.T) {
+	t.Run("zsh", func(t *testing.T) {
+		script := getZshHookScript()
+		for _, want := range []string{
+			"bindkey '^[f' _ask_ghost_complete",
+			"bindkey '^[[1;9C' _ask_ghost_complete",
+			"if [[ $CURSOR -lt ${#BUFFER} ]]; then",
+			"zle forward-word",
+		} {
+			if !strings.Contains(script, want) {
+				t.Errorf("zsh hook script missing %q", want)
+			}
+		}
+	})
+
+	t.Run("bash", func(t *testing.T) {
+		script := getBashHookScript()
+		for _, want := range []string{
+			`bind -x '"\ef": _ask_ghost_complete'`,
+			`bind -x '"\e[1;9C": _ask_ghost_complete'`,
+		} {
+			if !strings.Contains(script, want) {
+				t.Errorf("bash hook script missing %q", want)
+			}
+		}
+	})
+
+	t.Run("fish", func(t *testing.T) {
+		script := getFishHookScript()
+		for _, want := range []string{
+			`bind \ef _ask_ghost_complete`,
+			`bind \e\[1\;9C _ask_ghost_complete`,
+			`if test (commandline -C) -lt (string length -- "$buf")`,
+			`commandline -f forward-word`,
+		} {
+			if !strings.Contains(script, want) {
+				t.Errorf("fish hook script missing %q", want)
+			}
+		}
+	})
 }
 
 func TestQueryGhostLive(t *testing.T) {

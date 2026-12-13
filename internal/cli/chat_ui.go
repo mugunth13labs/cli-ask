@@ -847,7 +847,7 @@ func (ui *ChatUI) submitPrompt() (shouldExit bool) {
 			"  /help, /?          Show this help message\n" +
 			"  /exit, /quit, /q   Exit ask chat\n\n" +
 			"keyboard shortcuts:\n" +
-			"  Alt+→ (Alt+Right)  Send prompt (Ctrl+S / Ctrl+Enter also supported)\n" +
+			"  " + SubmitKeyShortLabel() + " (" + SubmitKeyLongLabel() + ")  Send prompt (Ctrl+S / Ctrl+Enter also supported)\n" +
 			"  Ctrl+Right / Left  Jump word forward / backward\n" +
 			"  Enter              Insert newline in prompt\n" +
 			"  Up / Down          Navigate history & prompt\n" +

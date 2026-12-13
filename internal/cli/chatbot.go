@@ -140,12 +140,13 @@ func renderStandaloneHeader(width int, confirmExit bool, exitChoice int, chat *C
 		hints = "↑/↓: Browse | Shift+Arrows: Select | ↑: Prompt "
 	} else {
 		// In Prompt composer
-		hints = "Alt+→: Send | /help /btw /clear /exit | Ctrl+C: Exit "
+		submitKey := SubmitKeyShortLabel()
+		hints = submitKey + ": Send | /help /btw /clear /exit | Ctrl+C: Exit "
 		if width < 85 {
-			hints = "Alt+→: Send | / commands | Ctrl+C: Exit "
+			hints = submitKey + ": Send | / commands | Ctrl+C: Exit "
 		}
 		if width < 60 {
-			hints = "Alt+→: Send | Ctrl+C: Exit "
+			hints = submitKey + ": Send | Ctrl+C: Exit "
 		}
 	}
 
@@ -403,7 +404,7 @@ func runChatbot(cfg *Config, initialPrompt string, opts QueryOptions) error {
 	if opts.IsStdoutTerminal {
 		fmt.Printf("ask v%s — Continuous Chat Mode\n", version)
 		fmt.Printf("Model: %s | Session: %s\n", cfg.Model, sessionID)
-		fmt.Println("Send: Alt+→ (or Ctrl+S) | Newline: Enter | Exit: /exit, /q | Cancel: Ctrl+C")
+		fmt.Printf("Send: %s (or Ctrl+S) | Newline: Enter | Exit: /exit, /q | Cancel: Ctrl+C\n", SubmitKeyShortLabel())
 		fmt.Println()
 	}
 

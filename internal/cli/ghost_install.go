@@ -15,6 +15,10 @@ const (
 
 func getZshHookScript() string {
 	return `_ask_ghost_complete() {
+    if [[ $CURSOR -lt ${#BUFFER} ]]; then
+        zle forward-word
+        return
+    fi
     if [[ -n "$BUFFER" ]]; then
         local chosen exit_code
         chosen=$(ask --complete "$BUFFER")
@@ -44,6 +48,8 @@ func getZshHookScript() string {
 zle -N _ask_ghost_complete
 bindkey '^[[1;3C' _ask_ghost_complete
 bindkey '^[^[[C' _ask_ghost_complete
+bindkey '^[f' _ask_ghost_complete
+bindkey '^[[1;9C' _ask_ghost_complete
 `
 }
 
@@ -73,6 +79,8 @@ func getBashHookScript() string {
 }
 bind -x '"\e[1;3C": _ask_ghost_complete'
 bind -x '"\e\e[C": _ask_ghost_complete'
+bind -x '"\ef": _ask_ghost_complete'
+bind -x '"\e[1;9C": _ask_ghost_complete'
 `
 }
 
@@ -124,6 +132,10 @@ func getPowerShellHookScript() string {
 func getFishHookScript() string {
 	return `function _ask_ghost_complete
     set -l buf (commandline)
+    if test (commandline -C) -lt (string length -- "$buf")
+        commandline -f forward-word
+        return
+    end
     if test -n "$buf"
         set -l chosen (ask --complete "$buf")
         set -l exit_code $status
@@ -151,6 +163,8 @@ func getFishHookScript() string {
 end
 bind \e\[1\;3C _ask_ghost_complete
 bind \e\e\[C _ask_ghost_complete
+bind \ef _ask_ghost_complete
+bind \e\[1\;9C _ask_ghost_complete
 `
 }
 
@@ -251,7 +265,7 @@ func printGhostSummonedBanner(shellType, profilePath string) {
 	fmt.Printf("  %sHow to use:%s\n", AnsiBold, AnsiReset)
 	fmt.Println("      1. Type a command prefix (e.g. 'docker run ') or an intent comment")
 	fmt.Println("         (e.g. '# list all listening ports') on your terminal command line.")
-	fmt.Printf("      2. Press %sAlt+RightArrow%s (%sAlt+→%s) to summon the ghost autocomplete.\n", ColorGreen, AnsiReset, ColorGreen, AnsiReset)
+	fmt.Printf("      2. Press %s%s%s (%s%s%s) to summon the ghost autocomplete.\n", ColorGreen, SubmitKeyLongLabel(), AnsiReset, ColorGreen, SubmitKeyShortLabel(), AnsiReset)
 	fmt.Println()
 	fmt.Printf("  %sActivate now:%s\n", AnsiBold, AnsiReset)
 	fmt.Println("      Restart your shell session or run:")

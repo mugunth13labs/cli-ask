@@ -587,8 +587,9 @@ func TestFormatInlineComposerBox(t *testing.T) {
 	ed.Lines = []string{"how do I check open ports in linux?", "preferably with ss"}
 	top, lines, bottom, _, _, _ := formatInlineComposerBox(ed, 80, 5, 0, "")
 
-	if !strings.Contains(top, "─ ask prompt [ Alt+→: Send | Ctrl+C: Cancel ]") {
-		t.Errorf("expected header in top border, got: %q", top)
+	expectedHeader := "─ ask prompt [ " + SubmitKeyShortLabel() + ": Send | Ctrl+C: Cancel ]"
+	if !strings.Contains(top, expectedHeader) {
+		t.Errorf("expected header %q in top border, got: %q", expectedHeader, top)
 	}
 	if len(lines) != 2 {
 		t.Fatalf("expected 2 content lines, got %d", len(lines))
@@ -703,6 +704,20 @@ func TestProcessInputLinefeedAndEscape(t *testing.T) {
 	}
 	if ed3.Lines[0] != "" {
 		t.Errorf("expected empty line without bleed, got %q", ed3.Lines[0])
+	}
+
+	// 4. macOS Terminal.app Option+Right (\x1bf) submits
+	ed4 := NewMicroEditor("", "")
+	submit, cancel = processInput(ed4, []byte("\x1bf"))
+	if !submit || cancel {
+		t.Errorf("expected \\x1bf (Option+Right) to submit, got submit=%v cancel=%v", submit, cancel)
+	}
+
+	// 5. CSI modifier 9 Meta+Right (\x1b[1;9C) submits
+	ed5 := NewMicroEditor("", "")
+	submit, cancel = processInput(ed5, []byte("\x1b[1;9C"))
+	if !submit || cancel {
+		t.Errorf("expected \\x1b[1;9C (Meta+Right) to submit, got submit=%v cancel=%v", submit, cancel)
 	}
 }
 

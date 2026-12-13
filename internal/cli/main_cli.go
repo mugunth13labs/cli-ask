@@ -263,7 +263,7 @@ func printHelp() {
 Usage:
   ask <prompt>                  Ask any question (remembers terminal session)
   ask "your prompt here"        Ask with quotes
-  ask                           Inline multiline composer (Alt+→ to submit)
+  ask                           Inline multiline composer (%s to submit)
   ask --cg, --codegen <prompt>  Pure code generation mode (no extra fluff or titles)
   ask --chatbot, -i             Start immersive continuous interactive chat session
   echo "code" | ask "explain"   Pipe stdin to ask
@@ -303,7 +303,7 @@ Configuration:
 
 Environment:
   OPENROUTER_API_KEY            Overrides configured API key
-`, version, defaultModel)
+`, version, SubmitKeyShortLabel(), defaultModel)
 }
 
 func Run(cmdArgs []string) {
@@ -354,7 +354,7 @@ func Run(cmdArgs []string) {
 		fmt.Printf("Session: %s\n", getSessionID())
 		ghostStatus := "Disabled (run: ask --summon-ghost)"
 		if installed, _, _ := IsShellGhostInstalled(); installed {
-			ghostStatus = "Enabled (Trigger: Alt+RightArrow | to disable: ask --slay-ghost)"
+			ghostStatus = fmt.Sprintf("Enabled (Trigger: %s | to disable: ask --slay-ghost)", SubmitKeyLongLabel())
 		}
 		fmt.Printf("Ghost-Complete: %s\n", ghostStatus)
 		sysCtx := GetActiveSystemContext()

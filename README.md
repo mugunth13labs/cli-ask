@@ -36,7 +36,7 @@ $ ask -i
 
 ## Highlights
 
-- **Ghost-Complete Autocomplete**: Instant in-place command autocomplete right at your terminal prompt (`Alt+RightArrow`). Build-aware intelligence predicts complex pipelines, commands, and multi-line loops dynamically customized to your exact OS distribution, shell, and elevation status (`sudo` / `Administrator`).
+- **Ghost-Complete Autocomplete**: Instant in-place command autocomplete right at your terminal prompt (`Alt+RightArrow`, or `Option+→` / `⌥+→` on macOS). Build-aware intelligence predicts complex pipelines, commands, and multi-line loops dynamically customized to your exact OS distribution, shell, and elevation status (`sudo` / `Administrator`).
 - **Lightning Fast**: Single static binary written in pure Go. Starts in under 10ms with zero runtime dependencies.
 - **Inline Multi-Line Composer**: Run `ask` with no arguments to type or paste multi-line prompts and scripts directly in your shell.
 - **Progressive `@filename` Navigation**: Attach local files effortlessly. Typing `@` activates lazy, single-level directory peeling (`@src/`) so even massive repos and `node_modules` never freeze.
@@ -101,7 +101,7 @@ $ ask
 ![Inline Composer and Filepicker](assets/composer-filepicker.gif)
 
 - Press `Enter` for a new line.
-- Press `Alt+→` (`Alt+RightArrow`) to submit.
+- Press `Alt+→` (`Alt+RightArrow`, or `Option+→` / `⌥+→` on macOS) to submit.
 - Press `Ctrl+Right` / `Ctrl+Left` to jump words forward / backward.
 - Press `Ctrl+C` to cancel.
 
@@ -137,7 +137,7 @@ $ ask -i
 - **Confirmation Modals**: Safeguards against accidental exits or history purges (`/clear` and `/exit` prompt for confirmation).
 - **Mouse Selection**: Click and drag to select text in chat history, then press `y`, `Enter`, or `Ctrl+Shift+C` to copy to clipboard (with green toast feedback).
 - **Keyboard Shortcuts**:
-  - `Alt+→` (`Alt+RightArrow`) — Send prompt
+  - `Alt+→` (`Alt+RightArrow`, or `Option+→` / `⌥+→` on macOS) — Send prompt
   - `Ctrl+Right` / `Ctrl+Left` — Jump word forward / backward
   - `Enter` — Insert newline in prompt
   - `Up` / `Down` — Navigate history & prompt
@@ -189,7 +189,7 @@ git diff HEAD~1 | ask "identify any security risks in this diff"
 ss -tulpn | ask "which ports are exposed to the public internet?"
 ```
 
-### 8. Ghost-Complete: AI Shell Autocompletion (`Alt+RightArrow`)
+### 8. Ghost-Complete: AI Shell Autocompletion (`Alt+RightArrow` / `⌥+→` on macOS)
 Complete shell commands in-place right at your terminal prompt:
 
 ![Ghost-Complete Autocomplete](assets/ghost-complete.gif)
@@ -203,8 +203,9 @@ ask --summon-ghost
 ask --slay-ghost
 ```
 - Type any partial command or natural language intent (e.g. `get-proc` or `# find large files`).
-- Press **`Alt+RightArrow`** to instantly complete the line with the AI recommendation.
+- Press **`Alt+RightArrow`** (**`Option+→`** / **`⌥+→`** on macOS) to instantly complete the line with the AI recommendation.
 - Press **`Enter`** to execute.
+- **macOS `Option+→` Behavior**: On macOS, `Option+→` (`⌥+→`) triggers Ghost-Complete autocomplete at the end of the line and preserves native word-jumping mid-line.
 - **Build-Aware Environment**: Injects your exact OS distribution, kernel build, active shell version, installed package managers, and live process elevation (`sudo` / `Administrator`) into the autocomplete prompt.
 - Supported shells: PowerShell, Bash, Zsh, Fish.
 
@@ -247,7 +248,7 @@ ask --system-context
 | `ask -o <file>` | Save response directly to file (overwrites) |
 | `ask -a <file>` | Append response directly to file |
 | `ask --clear`, `ask -c` | Clear session context for current shell |
-| `ask --summon-ghost`, `--raise-ghost` | Install and enable Ghost-Complete in shell profile (`Alt+RightArrow`) |
+| `ask --summon-ghost`, `--raise-ghost` | Install and enable Ghost-Complete in shell profile (`Alt+RightArrow` / `⌥+→` on macOS) |
 | `ask --slay-ghost` | Disable and remove Ghost-Complete from shell profile |
 | `ask --complete <line>` | Headless single-line command completion query for shell hooks |
 | `ask --set-key <key>` | Save OpenRouter API key |

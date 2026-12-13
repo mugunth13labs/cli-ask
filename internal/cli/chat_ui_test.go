@@ -286,8 +286,8 @@ func TestStandaloneHeaderBarAndExitConfirmation(t *testing.T) {
 	if !strings.Contains(header, "ask chat") {
 		t.Fatalf("expected header to contain 'ask chat', got: %q", header)
 	}
-	if !strings.Contains(header, "Alt+→") || !strings.Contains(header, "/help /btw /clear /exit") {
-		t.Fatalf("expected header to contain slash command hints, got: %q", header)
+	if !strings.Contains(header, SubmitKeyShortLabel()) || !strings.Contains(header, "/help /btw /clear /exit") {
+		t.Fatalf("expected header to contain %q and slash command hints, got: %q", SubmitKeyShortLabel(), header)
 	}
 
 	// Exit confirmation header: Yes selected
@@ -475,6 +475,24 @@ func TestChatUIAlternativeSubmitAndIgnoreRules(t *testing.T) {
 	chat.HandleKey([]byte("\x1b\x1b[C"))
 	if len(chat.Turns) < 2 || chat.Turns[len(chat.Turns)-1].Content != "test macos alt+rightarrow submit" {
 		t.Fatalf("expected turn submitted with macOS Alt+RightArrow, got turns: %+v", chat.Turns)
+	}
+
+	// 0c. macOS Terminal.app Option+RightArrow (\x1bf) submits prompt
+	chat.PromptLines = []string{"test macos terminal esc-f submit"}
+	chat.PromptRow = 0
+	chat.PromptCol = len("test macos terminal esc-f submit")
+	chat.HandleKey([]byte("\x1bf"))
+	if len(chat.Turns) < 3 || chat.Turns[len(chat.Turns)-1].Content != "test macos terminal esc-f submit" {
+		t.Fatalf("expected turn submitted with macOS Option+RightArrow (ESC f), got turns: %+v", chat.Turns)
+	}
+
+	// 0d. CSI modifier 9 Meta+RightArrow (\x1b[1;9C) submits prompt
+	chat.PromptLines = []string{"test meta+rightarrow submit"}
+	chat.PromptRow = 0
+	chat.PromptCol = len("test meta+rightarrow submit")
+	chat.HandleKey([]byte("\x1b[1;9C"))
+	if len(chat.Turns) < 4 || chat.Turns[len(chat.Turns)-1].Content != "test meta+rightarrow submit" {
+		t.Fatalf("expected turn submitted with Meta+RightArrow (CSI 1;9C), got turns: %+v", chat.Turns)
 	}
 
 	// 1. Ctrl+S (ASCII 19) submits prompt

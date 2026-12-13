@@ -57,6 +57,18 @@ func TestSubmitKeySequencesAndPrefix(t *testing.T) {
 		t.Errorf("expected Alt+Right to match submit sequence")
 	}
 
+	// macOS Terminal.app Option+Right (ESC f)
+	macOptRight := []byte("\x1bf")
+	if !IsSubmitKeySequence(macOptRight) {
+		t.Errorf("expected macOS Option+Right (ESC f) to match submit sequence")
+	}
+
+	// CSI modifier 9 Meta+Right
+	metaRight := []byte("\x1b[1;9C")
+	if !IsSubmitKeySequence(metaRight) {
+		t.Errorf("expected Meta+Right (CSI 1;9C) to match submit sequence")
+	}
+
 	// Ctrl+Enter CSI u
 	ctrlEnter := []byte("\x1b[13;5u")
 	if !IsSubmitKeySequence(ctrlEnter) {
@@ -81,6 +93,12 @@ func TestSubmitKeySequencesAndPrefix(t *testing.T) {
 	if !hasPrefix || length != len(altRight) {
 		t.Errorf("expected HasSubmitPrefix true with length %d, got (%v, %d)", len(altRight), hasPrefix, length)
 	}
+	if ok, n := HasSubmitPrefix([]byte("\x1bfextra")); !ok || n != 2 {
+		t.Errorf("expected HasSubmitPrefix true with length 2 for ESC f, got (%v, %d)", ok, n)
+	}
+	if ok, n := HasSubmitPrefix([]byte("\x1b[1;9Cextra")); !ok || n != 6 {
+		t.Errorf("expected HasSubmitPrefix true with length 6 for CSI 1;9C, got (%v, %d)", ok, n)
+	}
 
 	// Non-submit sequence
 	upArrow := []byte("\x1b[A")
@@ -97,6 +115,12 @@ func TestSubmitKeySequencesAndPrefix(t *testing.T) {
 	if !found || cleaned != "hello world" {
 		t.Errorf("expected cleaned 'hello world' and found=true, got (%q, %v)", cleaned, found)
 	}
+	if cleaned, found := StripSubmitKeySequences("hello\x1bf"); !found || cleaned != "hello" {
+		t.Errorf("expected cleaned 'hello' and found=true for ESC f, got (%q, %v)", cleaned, found)
+	}
+	if cleaned, found := StripSubmitKeySequences("hello\x1b[1;9C"); !found || cleaned != "hello" {
+		t.Errorf("expected cleaned 'hello' and found=true for CSI 1;9C, got (%q, %v)", cleaned, found)
+	}
 }
 
 func TestParseEscapeSeqLengths(t *testing.T) {
@@ -109,7 +133,9 @@ func TestParseEscapeSeqLengths(t *testing.T) {
 		{"Bare ESC", []byte{0x1b}, 1},
 		{"CSI Up Arrow", []byte("\x1b[A"), 3},
 		{"CSI Modified Alt+Right", []byte("\x1b[1;3C"), 6},
+		{"CSI Modified Meta+Right", []byte("\x1b[1;9C"), 6},
 		{"macOS Alt+Right", []byte("\x1b\x1b[C"), 4},
+		{"macOS Terminal Option+Right (ESC f)", []byte("\x1bf"), 2},
 		{"SS3 Up Arrow", []byte("\x1bOA"), 3},
 		{"OSC 52 Sequence", []byte("\x1b]52;c;dGVzdA==\x07"), 16},
 	}

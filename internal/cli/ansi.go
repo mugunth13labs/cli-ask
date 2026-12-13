@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"runtime"
 	"strings"
 )
 
@@ -35,20 +36,38 @@ const (
 // SubmitKeySequences represents all recognized terminal escape sequences
 // for Alt+RightArrow (primary), Ctrl+Enter, Alt+Enter, and Ctrl+S (fallbacks).
 var SubmitKeySequences = [][]byte{
-	[]byte("\x1b[1;3C"),    // Alt+Right (standard xterm/vt100)
-	[]byte("\x1b\x1b[C"),   // Alt+Right (macOS Terminal / Terminal.app)
-	[]byte("\x1b[13;5u"),   // Ctrl+Enter (CSI u)
-	[]byte("\x1b[27;5;13~"), // Ctrl+Enter (xterm)
-	[]byte("\x1b[10;5u"),   // Ctrl+Enter / Ctrl+J (CSI u)
-	[]byte("\x1b[27;5;10~"), // Ctrl+Enter / Ctrl+J (xterm)
-	[]byte("\x1b[10~"),     // Enter modified (xterm)
-	[]byte("\x1b[13~"),     // Enter modified (xterm)
-	[]byte("\x1b\r"),       // Alt+Enter (ESC CR)
-	[]byte("\x1b\n"),       // Alt+Enter (ESC LF)
-	[]byte("\x1b[115;5u"),  // Ctrl+S (Kitty CSI u)
-	[]byte("\x1b[83;5u"),   // Ctrl+Shift+S (Kitty CSI u)
+	[]byte("\x1b[1;3C"),      // Alt+Right (standard xterm/vt100)
+	[]byte("\x1b\x1b[C"),     // Alt+Right (macOS Terminal / Terminal.app)
+	[]byte("\x1bf"),          // Option+Right (macOS Terminal.app default / ESC f)
+	[]byte("\x1b[1;9C"),      // Meta+Right (CSI modifier 9)
+	[]byte("\x1b[13;5u"),     // Ctrl+Enter (CSI u)
+	[]byte("\x1b[27;5;13~"),  // Ctrl+Enter (xterm)
+	[]byte("\x1b[10;5u"),     // Ctrl+Enter / Ctrl+J (CSI u)
+	[]byte("\x1b[27;5;10~"),  // Ctrl+Enter / Ctrl+J (xterm)
+	[]byte("\x1b[10~"),       // Enter modified (xterm)
+	[]byte("\x1b[13~"),       // Enter modified (xterm)
+	[]byte("\x1b\r"),         // Alt+Enter (ESC CR)
+	[]byte("\x1b\n"),         // Alt+Enter (ESC LF)
+	[]byte("\x1b[115;5u"),    // Ctrl+S (Kitty CSI u)
+	[]byte("\x1b[83;5u"),     // Ctrl+Shift+S (Kitty CSI u)
 	[]byte("\x1b[27;5;115~"), // Ctrl+S (xterm)
 	[]byte("\x1b[27;5;83~"),  // Ctrl+Shift+S (xterm)
+}
+
+// SubmitKeyShortLabel returns the platform-appropriate short label for the submit keybind.
+func SubmitKeyShortLabel() string {
+	if runtime.GOOS == "darwin" {
+		return "⌥+→"
+	}
+	return "Alt+→"
+}
+
+// SubmitKeyLongLabel returns the platform-appropriate long label for the submit keybind.
+func SubmitKeyLongLabel() string {
+	if runtime.GOOS == "darwin" {
+		return "Option+RightArrow"
+	}
+	return "Alt+RightArrow"
 }
 
 // IsSubmitKeySequence checks whether an exact escape sequence matches any submit sequence.

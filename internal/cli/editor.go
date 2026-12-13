@@ -269,17 +269,18 @@ func formatInlineComposerBox(editor *MicroEditor, boxWidth int, maxVisibleLines 
 	cursorRowInWindow := visRow - scrollOffset
 
 	// Top border with scroll up indicator if scrolled down
-	header := "─ ask prompt [ Alt+→: Send | Ctrl+C: Cancel ] "
+	submitKey := SubmitKeyShortLabel()
+	header := fmt.Sprintf("─ ask prompt [ %s: Send | Ctrl+C: Cancel ] ", submitKey)
 	if editor != nil && editor.ToastMessage != "" && time.Now().Before(editor.ToastTime) {
-		header = fmt.Sprintf("─ ask prompt \x1b[38;5;46m%s\x1b[38;5;39m [ Alt+→: Send | Ctrl+C: Cancel ] ", editor.ToastMessage)
+		header = fmt.Sprintf("─ ask prompt \x1b[38;5;46m%s\x1b[38;5;39m [ %s: Send | Ctrl+C: Cancel ] ", editor.ToastMessage, submitKey)
 	} else if scrollOffset > 0 {
 		if targetDesc != "" {
-			header = fmt.Sprintf("─ ask prompt [ Target: %s | ▲ %d above | Alt+→: Send | Ctrl+C: Cancel ] ", targetDesc, scrollOffset)
+			header = fmt.Sprintf("─ ask prompt [ Target: %s | ▲ %d above | %s: Send | Ctrl+C: Cancel ] ", targetDesc, scrollOffset, submitKey)
 		} else {
-			header = fmt.Sprintf("─ ask prompt [ ▲ %d above | Alt+→: Send | Ctrl+C: Cancel ] ", scrollOffset)
+			header = fmt.Sprintf("─ ask prompt [ ▲ %d above | %s: Send | Ctrl+C: Cancel ] ", scrollOffset, submitKey)
 		}
 	} else if targetDesc != "" {
-		header = fmt.Sprintf("─ ask prompt [ Target: %s | Alt+→: Send | Ctrl+C: Cancel ] ", targetDesc)
+		header = fmt.Sprintf("─ ask prompt [ Target: %s | %s: Send | Ctrl+C: Cancel ] ", targetDesc, submitKey)
 	}
 
 	headerRunes := utf8.RuneCountInString(header)
@@ -839,7 +840,7 @@ func processInput(editor *MicroEditor, data []byte) (bool, bool) {
 				if len(rem) >= 6 && rem[2] == '1' && rem[3] == ';' {
 					mod := rem[4]
 					dir := rem[5]
-					if mod == '3' && dir == 'C' { // Alt+Right -> Submit
+					if (mod == '3' || mod == '9') && dir == 'C' { // Alt+Right / Option+Right -> Submit
 						return true, false
 					}
 					if mod == '5' { // Ctrl+Arrow
